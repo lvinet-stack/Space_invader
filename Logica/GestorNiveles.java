@@ -1,5 +1,4 @@
 
-
 package Logica;
 
 import java.awt.Graphics2D;
@@ -20,9 +19,11 @@ import Modelo.Enemigos.EnemigoKamikaze;
 import Modelo.Enemigos.EnemigoTirador;
 import java.awt.Color;
 
+//se encarga de armar cada nivel
 public class GestorNiveles {
     public static final int NIVEL_FINAL = 3;
     
+    //constantes para que no queden numeros sueltos por el codigo
     private static final int SEPARACION_X = 50;
     private static final int SEPARACION_Y = 40;
     private static final int MARGEN = 10;
@@ -30,11 +31,14 @@ public class GestorNiveles {
     private static final int RESISTENCIA_JEFE = 40;
     private static final int PUNTOS_JEFE = 40;
     
+    //el record describe una fila de enemigos, que tipo y cuantos
+    //la fabricacion se hace con un Supplier que crea un enemigo cada vez que se llama
     private record Fila(Supplier<Enemigo> fabrica, int columnas, boolean enFormacion){}
     
     private final Partida partida;
     
     private final List<Enemigo> formacion = new ArrayList<>();
+    //una funcion que dado un nivel devuelva el bono de los puntos
     private final Function<Integer, Integer> bonificacion = nivel -> 500 * nivel;
             
     private int nivelActual;
@@ -46,6 +50,7 @@ public class GestorNiveles {
         this.partida = partida;
     }
     
+    //deja todo listo para el nivel, reinicia los valores, limpia y crea barreras y los enemigos
     public void cargarNivel(int nivel){
         nivelActual = nivel;
         partida.setNivel(nivel);
@@ -54,6 +59,7 @@ public class GestorNiveles {
         direccionFormacion = 1;
         velocidadFormacion = 0.8 + 0.4 * nivel;
         
+        //predicados que se combinan con or() para poder borrar barreras, balas y power up
         Predicate<EntidadJuego> esBarrera = Barrera.class::isInstance;
         Predicate<EntidadJuego> esProyectil = Proyectil.class::isInstance;
         Predicate<EntidadJuego> esMejora = PowerUp.class::isInstance;
@@ -64,23 +70,26 @@ public class GestorNiveles {
     }
     
     public void siguienteNivel(){
-    if(nivelActual < NIVEL_FINAL){
-        cargarNivel(nivelActual + 1);
-    }
+        if(nivelActual < NIVEL_FINAL){
+            cargarNivel(nivelActual + 1);
+        }
     }
     
+    //define que enemigos tiene cada nivel
     private List<Fila> filasDelNivel(int nivel){
         int frecuencia = 150 - 30 * nivel;
         Supplier<Enemigo> basico = () -> new EnemigoBasico(0, 0);
         Supplier<Enemigo> tirador = () -> new EnemigoTirador(0, 0, frecuencia);
         Supplier<Enemigo> kamikaze = () -> {
         EnemigoKamikaze k = new EnemigoKamikaze(0, 0);
+        //nivel 2: la estrategia del kamikaze es solo zigzag | nivel 3: ahora persigue al jugador
             k.setEstrategiaMovimiento(nivel == 2
                     ? Enemigo.ZIGZAG
                     : Enemigo.persecucion(partida.getJugador()));
             return k;
         };
         
+        //switch como expresion, este devuelve la lista de filas segun el nivel
         return switch(nivel){
             case 1 -> List.of(
                 new Fila(tirador, 6, true),
@@ -105,9 +114,10 @@ public class GestorNiveles {
 
     }
     
-    
+    //crea los enemigos fila por fila, centrados en la pantalla
     private void crearOleada(List<Fila> filas){
         
+        //estrategia de movimiento en bloque, todos los enemigos se mueven lateralmente igual
         EstrategiaMovimiento enBloque = e -> e.setX(e.getX()+ direccionFormacion * velocidadFormacion);
         
         for(int f = 0; f < filas.size(); f++){
@@ -127,6 +137,7 @@ public class GestorNiveles {
         }
     }
     
+    //4 barreras repartidas en partes iguales a lo ancho
     private void crearBarreras(){
         for (int i = 0; i < 4; i++){
             double x = partida.getAncho() * (i+1)/ 5.0 - 30;
@@ -134,6 +145,7 @@ public class GestorNiveles {
         }
     }
     
+    //si alguno de la formacion toca el borde, todos cambian su direccion y bajan 2 pasos
     void actualizarFormacion(){
         formacion.removeIf(e -> !e.isActiva());
         boolean tocaBorde = formacion.stream().anyMatch(e -> (direccionFormacion > 0 && e.getX() 
@@ -141,7 +153,7 @@ public class GestorNiveles {
                 || (direccionFormacion < 0 && e.getX() <= MARGEN));
         if(tocaBorde){
             direccionFormacion = -direccionFormacion;
-            formacion.forEach(e -> e.setY(e.getY()+ PASO_DESCENSO));
+            formacion.forEach(e -> e.setY(e.getY()+ PASO_DESCENSO * 2));
         }
     }
         
@@ -153,6 +165,7 @@ public class GestorNiveles {
             return jefeCreado;
         }
         
+        //se crea el jefe final, es una clase anonima que hereda de Enemigo, sobrescribe sus metodos y tiene 3 fases segun cuanta vida le queda
         public Enemigo crearJefe(){
             final int anchoPantalla = partida.getAncho();
             
@@ -163,6 +176,7 @@ public class GestorNiveles {
                 
                 @Override
                 public void actualizar(){
+                    //mientras menos vida tenga mas alta la fase
                     double vidaRestante = (double) getResistencia() / RESISTENCIA_JEFE;
                     fase = vidaRestante > 0.66 ? 1 : vidaRestante > 0.33 ? 2 : 3;
                     
@@ -179,6 +193,7 @@ public class GestorNiveles {
                 public List<Proyectil> disparar(){
                     List<Proyectil> disparos = new ArrayList<>();
                     
+                    //dispara mas seguido en cada fase
                     int cadencia = 80 - 15 * fase;
                     if( contador % cadencia != 0){
                         return disparos;
@@ -225,6 +240,10 @@ public class GestorNiveles {
             jefeCreado = true;
             return jefe;
     }
+}
+
+
+
 }
 
 
