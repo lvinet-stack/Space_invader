@@ -6,12 +6,14 @@ import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 
+//el enemigo base, no dispara y vale 10 puntos, muere con un golpe
 public class EnemigoBasico extends Enemigo {
 
     public EnemigoBasico(double x, double y) {
         super(x, y, 30, 30, 10, 1); 
     }
 
+    //no dispara y devulve una lista vacia
     @Override
     public List<Proyectil> disparar() {
         return new ArrayList<>();
