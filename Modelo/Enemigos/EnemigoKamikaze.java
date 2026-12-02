@@ -6,10 +6,12 @@ import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 
+//enemigo que no dispara, se lanza contra el jugador y vale 30 puntos
 public class EnemigoKamikaze extends Enemigo {
 
     public EnemigoKamikaze(double x, double y) {
         super(x, y, 25, 25, 30, 1);
+        //movimeinto por defecto, en GestorNiveles se cambia segun el nivel
         setEstrategiaMovimiento(DESCENSO);
     }
 
