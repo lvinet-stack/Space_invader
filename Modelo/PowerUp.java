@@ -5,8 +5,9 @@ import Contratos.EfectoPowerUp;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
+//mejora que cae con una probabilidad del 20% cuando se mata a un enemigo
 public class PowerUp extends EntidadJuego {
-    private EfectoPowerUp efecto;
+    private EfectoPowerUp efecto; //que es lo que hace al recogerlo
     private double velocidadCaida;
     private Color color;
 
@@ -17,12 +18,14 @@ public class PowerUp extends EntidadJuego {
         this.velocidadCaida = 2.0;
     }
 
+    //cae hacia abajo y se destruye cuando toca el borde
     @Override
     public void actualizar() {
         setY(getY() + velocidadCaida);
         if (getY() > 800) destruir();
     }
 
+    //le aplica el efecto al jugador y desaparece
     public void aplicarEfecto(Jugador jugador) {
         efecto.aplicar(jugador);
         destruir();
