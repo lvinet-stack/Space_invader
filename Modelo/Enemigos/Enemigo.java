@@ -1,3 +1,4 @@
+
 package Modelo.Enemigos;
 import Contratos.Colisionable;
 import Contratos.Disparador;
@@ -10,22 +11,21 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.List;
 
+//Clase abstracta de todos los enemigos
+// hereda de EntidadJuego e implementa Disparador y Puntuable (interfaces)
 public abstract class Enemigo extends EntidadJuego implements Disparador, Puntuable {
 
-    /** Estrategia: desciende lentamente. */
+    //Estrategia: desciende lentamente
     public static final EstrategiaMovimiento DESCENSO = e -> e.setY(e.getY() + 1.0);
 
-    /** Estrategia: desciende oscilando de lado a lado. */
+    //Estrategia: desciende oscilando de lado a lado.
     public static final EstrategiaMovimiento ZIGZAG = e -> {
         e.setY(e.getY() + 2.2);
         e.setX(e.getX() + Math.sin(e.getY() / 18.0) * 3.0);
     };
 
-    /**
-     * Fábrica de estrategia: desciende acercándose horizontalmente al jugador.
-     *
-     * @param objetivo jugador al que se persigue
-     */
+    //Estrategia: Baja y se acerca en horizontal al jugador
+    //este es un metodo porque se necesita saber a quien perseguir.
     public static EstrategiaMovimiento persecucion(Jugador objetivo) {
         return e -> {
             e.setY(e.getY() + 2.0);
@@ -34,15 +34,13 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
     }
 
     private final int puntos;
-    private int resistencia;
+    private int resistencia; //Cuantos golpes aguanta
     private EstrategiaMovimiento estrategiaMovimiento;
 
-    /**
-     * @param puntos      puntos que entrega al ser destruido (no negativos)
-     * @param resistencia impactos que soporta (positiva)
-     */
+    
     protected Enemigo(double x, double y, int ancho, int alto, int puntos, int resistencia) {
         super(x, y, ancho, alto);
+        // excepsion si los datos no son validos
         if (puntos < 0 || resistencia <= 0) {
             throw new IllegalArgumentException("Puntos y resistencia no válidos");
         }
@@ -50,7 +48,7 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
         this.resistencia = resistencia;
     }
 
-    /** Se mueve según su estrategia actual. */
+    //Se mueve según su estrategia actual.
     @Override
     public void actualizar() {
         if (estrategiaMovimiento != null) {
@@ -58,11 +56,7 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
         }
     }
 
-    /**
-     * Resta resistencia; al llegar a cero el enemigo se destruye.
-     *
-     * @throws IllegalArgumentException si el daño es negativo
-     */
+    //resta resistencia y si llega a 0 se destruye
     public void recibirDanio(int danio) {
         if (danio < 0) {
             throw new IllegalArgumentException("El daño no puede ser negativo");
@@ -73,7 +67,7 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
         }
     }
 
-    /** Cambia la forma de moverse (incluso en plena partida). */
+    //Cambia la forma de moverse (incluso en plena partida)
     public final void setEstrategiaMovimiento(EstrategiaMovimiento estrategia) {
         if (estrategia == null) {
             throw new IllegalArgumentException("La estrategia no puede ser nula");
@@ -95,11 +89,11 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
         // El daño lo aplica Partida mediante recibirDanio().
     }
 
-    /** Cada tipo de enemigo dispara a su manera (lista vacía si no dispara ahora). */
+    //Cada tipo de enemigo dispara a su manera (lista vacía si no dispara ahora)
     @Override
     public abstract List<Proyectil> disparar();
 
-    /** Dibuja un sprite retro: cada '#' es un cuadrado de lado "celda". */
+    //Dibuja un sprite retro: cada '#' es un cuadrado de lado "celda"
     protected static void dibujarSprite(Graphics2D g, String[] filas,
                                         int x, int y, int celda, Color color) {
         g.setColor(color);
