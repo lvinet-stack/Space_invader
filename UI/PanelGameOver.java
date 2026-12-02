@@ -23,6 +23,7 @@ public class PanelGameOver extends JPanel {
     private final JButton btnReiniciar;
     private final JButton btnMenu;
 
+    //pantalla final de perdida o si se gana, el puntaje y los dos botones
     public PanelGameOver(VentanaPrincipal ventana) {
         this.ventana = ventana;
         setBackground(FONDO);
@@ -39,9 +40,11 @@ public class PanelGameOver extends JPanel {
         lblPuntaje.setForeground(Color.WHITE);
         lblPuntaje.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        //boton que empieza otra partida
         btnReiniciar = crearBoton("JUGAR DE NUEVO");
         btnReiniciar.addActionListener(e -> this.ventana.reiniciarPartida());
-
+        
+        //boton que devuelve al menu
         btnMenu = crearBoton("MENÚ");
         btnMenu.addActionListener(e -> this.ventana.mostrarMenu());
 
@@ -54,6 +57,7 @@ public class PanelGameOver extends JPanel {
         add(btnMenu);
     }
 
+    //cambia el color y el titulo si se gana o pierde, muestra el puntaje obtenido
     public void mostrarResultado(boolean victoria, int puntaje) {
         lblTitulo.setText(victoria ? "¡VICTORIA!" : "GAME OVER");
         lblTitulo.setForeground(victoria ? VERDE : ROJO);
