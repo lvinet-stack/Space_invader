@@ -4,6 +4,7 @@ import Contratos.Colisionable;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
+//barreras que protegen al jugador de los poryectiles, se rompen por cada disparo y cambian de color segun la duracion que le queda
 public class Barrera extends EntidadJuego {
     private int resistencia;
     private final int resistenciaMaxima = 10;
@@ -13,14 +14,17 @@ public class Barrera extends EntidadJuego {
         this.resistencia = resistenciaMaxima;
     }
 
+    //cuando la resistencia llega a 0 se rompe
     public void recibirDanio(int danio) {
         resistencia -= danio;
         if (resistencia <= 0) destruir();
     }
 
+    // no se mueve y por eso queda vacio
     @Override
     public void actualizar() { }
 
+    //Cambia el color segun la resitencia que le queda
     @Override
     public void dibujar(Graphics2D g) {
         if (resistencia > resistenciaMaxima * 0.6) g.setColor(Color.GREEN);
