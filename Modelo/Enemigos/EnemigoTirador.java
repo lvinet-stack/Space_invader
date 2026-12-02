@@ -7,8 +7,9 @@ import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 
+//enemigo que dispara cada cierto tiempo, vale 20 puntos.
 public class EnemigoTirador extends Enemigo {
-    private int frecuenciaDisparo;
+    private int frecuenciaDisparo; //frames entre disparos
     private int tiempoDesdeUltimoDisparo;
 
     public EnemigoTirador(double x, double y, int frecuencia) {
@@ -17,12 +18,14 @@ public class EnemigoTirador extends Enemigo {
         this.tiempoDesdeUltimoDisparo = 0;
     }
 
+    //se reutiliza el actualizar de la clase padre (metodo movimiento) y ademas se cuenta el tiempo
     @Override
     public void actualizar() {
         super.actualizar();
         if (isActiva()) tiempoDesdeUltimoDisparo++;
     }
 
+    //dispara cuando pasa el timpo necesario
     @Override
     public List<Proyectil> disparar() {
         List<Proyectil> disparos = new ArrayList<>();
