@@ -17,13 +17,15 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+//panel donde se dibuja el juego y se leen las teclas
 public class PanelJuego extends JPanel {
-    private static final int RETARDO_MS = 16; // ~60 FPS
+    private static final int RETARDO_MS = 16; //60 FPS
 
     private final VentanaPrincipal ventana;
     private final Partida partida;
     private final GestorNiveles gestorNiveles;
     private final Timer temporizador;
+    //se guardan las teclas que estan apretadas para poder mover y disparar a la vez
     private final Set<Integer> teclas = new HashSet<>();
 
     public PanelJuego(VentanaPrincipal ventana, Partida partida) {
@@ -34,30 +36,33 @@ public class PanelJuego extends JPanel {
 
       setPreferredSize(new Dimension(partida.getAncho(), partida.getAlto()));
       setBackground(Color.BLACK);
-      setFocusable(true);
+      setFocusable(true); //sirve para recibir el teclado
 
+      //clase anonima que detecta el teclado
       addKeyListener(new KeyAdapter() {
           @Override
           public void keyPressed(KeyEvent e) {
 
               int tecla = e.getKeyCode();
 
-              if (tecla == KeyEvent.VK_P) {
-                  if (teclas.add(tecla)) {
-                      partida.pausar();
-                      repaint();
-                  }
-                  return;
-              }
+            //se utiliza add() para que solo cuente una vez aunque se mantenga presionada la tecla
+            if (tecla == KeyEvent.VK_P) {
+                if (teclas.add(tecla)) {
+                    partida.pausar();
+                    repaint();
+                }
+                return;
+            }
+            
+            //ESC solo funciona cuando esta en pausa y devuelve al menu
+            if (tecla == KeyEvent.VK_ESCAPE && partida.isPausada()) {
+                detener();
+                teclas.clear();
+                ventana.mostrarMenu();
+                return;
+            }
 
-              if (tecla == KeyEvent.VK_ESCAPE && partida.isPausada()) {
-                  detener();
-                  teclas.clear();
-                  ventana.mostrarMenu();
-                  return;
-              }
-
-              teclas.add(tecla);
+            teclas.add(tecla);
           }
 
           @Override
@@ -70,7 +75,8 @@ public class PanelJuego extends JPanel {
     public void iniciar() {
         teclas.clear();
         temporizador.start();
-
+        
+        //se pide el foco para que el panel reciba las teclas
         SwingUtilities.invokeLater(() -> {
             requestFocusInWindow();
         });
@@ -80,6 +86,7 @@ public class PanelJuego extends JPanel {
         temporizador.stop();
     }
 
+    //se leen las teclas, se actualiza la logica y se redibuja. si termina se muestra el game over
     private void actualizarJuego() {
         procesarTeclas();
         partida.actualizar();
@@ -90,6 +97,7 @@ public class PanelJuego extends JPanel {
         }
     }
 
+    //Flechas o A/D para moverse y espacio para disparar
     private void procesarTeclas() {
         if (teclas.contains(KeyEvent.VK_LEFT) || teclas.contains(KeyEvent.VK_A)) {
             partida.moverJugadorIzquierda();
@@ -102,6 +110,8 @@ public class PanelJuego extends JPanel {
         }
     }
 
+    
+    //dibuja todas las entidades, cada una sabe como debe dibujarse gracias al polimorfismo
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -113,6 +123,7 @@ public class PanelJuego extends JPanel {
         dibujarHUD(g2);
     }
 
+    //dibujamos el puntaje, nivel o jefe final y las vidas, si esta en pausa se muetra el cartel
     private void dibujarHUD(Graphics2D g) {
         g.setColor(Color.WHITE);
         g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 16));
