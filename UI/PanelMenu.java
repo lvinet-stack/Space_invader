@@ -13,6 +13,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+//menu donde esta el titulo, los controles, puntos por enemigo, puntej maximo y botones
 public class PanelMenu extends JPanel {
     private static final Color FONDO = Color.BLACK;
     private static final Color VERDE = new Color(0, 230, 90);
@@ -31,11 +32,13 @@ public class PanelMenu extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(80, 40, 40, 40));
 
+        //BoxLayout en Y para apilar todo en vertical
         lblTitulo = new JLabel("SPACE INVADERS");
         lblTitulo.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
         lblTitulo.setForeground(VERDE);
         lblTitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        //utlizamos HTML para dar saltos de linea dentro del JLabel
         lblControles = new JLabel("<html><div style='text-align:center'>"
                 + "← → : mover<br>ESPACIO : disparar<br>P : pausar</div></html>");
         
@@ -64,6 +67,8 @@ public class PanelMenu extends JPanel {
         lblPuntajeMaximo.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
         lblPuntajeMaximo.setForeground(Color.CYAN);
         lblPuntajeMaximo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        //eventos con lambdas, al presionar jugar inicia la partida y salir para cerrar el programa
         btnJugar.addActionListener(e -> this.ventana.iniciarPartida());
 
         btnSalir = crearBoton("SALIR");
@@ -86,10 +91,12 @@ public class PanelMenu extends JPanel {
         add(btnSalir);
     }
 
+    //llama a la VentanaPrincipal cuando se vuelve al menu
     public void actualizarPuntajeMaximo(int puntaje) {
         lblPuntajeMaximo.setText("PUNTAJE MÁXIMO: " + puntaje);
     }
     
+    //metodo auxiliar para que los dos botones tengan el mismo estilo
     private JButton crearBoton(String texto) {
         JButton boton = new JButton(texto);
         boton.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
